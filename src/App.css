@@ -1,38 +1,136 @@
-.App {
+/* ====== ESTILOS GENERALES ====== */
+body {
+  font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+  background-color: #f6f8fb;
+  margin: 0;
+  padding: 0;
+}
+
+/* ====== CONTENEDOR PRINCIPAL ====== */
+.container {
+  max-width: 900px;
+  margin: 50px auto;
+  background-color: #fff;
+  border-radius: 12px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+  padding: 30px;
+}
+
+/* ====== TITULOS ====== */
+h1, h2 {
   text-align: center;
+  color: #1a2a4e;
+  margin-bottom: 25px;
 }
 
-.App-logo {
-  height: 40vmin;
-  pointer-events: none;
-}
-
-@media (prefers-reduced-motion: no-preference) {
-  .App-logo {
-    animation: App-logo-spin infinite 20s linear;
-  }
-}
-
-.App-header {
-  background-color: #282c34;
-  min-height: 100vh;
+/* ====== FORMULARIO ====== */
+.formulario {
   display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  font-size: calc(10px + 2vmin);
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-bottom: 25px;
+}
+
+.formulario input {
+  flex: 1 1 45%;
+  padding: 10px;
+  border: 1px solid #cdd1d8;
+  border-radius: 8px;
+  background-color: #fafafa;
+  font-size: 14px;
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+.formulario input:focus {
+  outline: none;
+  border-color: #1a2a4e;
+  box-shadow: 0 0 5px rgba(26, 42, 78, 0.3);
+}
+
+.formulario button {
+  flex: 1 1 100%;
+  background-color: #1a2a4e;
+  color: white;
+  border: none;
+  padding: 10px;
+  border-radius: 8px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.3s;
+}
+
+.formulario button:hover {
+  background-color: #30437a;
+}
+
+/* ====== TABLAS ====== */
+.tabla {
+  width: 100%;
+  border-collapse: collapse;
+  margin-top: 10px;
+}
+
+.tabla th,
+.tabla td {
+  padding: 12px;
+  text-align: left;
+  border-bottom: 1px solid #e0e0e0;
+}
+
+.tabla th {
+  background-color: #1a2a4e;
+  color: white;
+  text-transform: uppercase;
+  font-size: 14px;
+}
+
+.tabla tr:nth-child(even) {
+  background-color: #f5f6fa;
+}
+
+.tabla tr:hover {
+  background-color: #e6e9f0;
+}
+
+/* ====== BOTONES ====== */
+.btn {
+  padding: 6px 12px;
+  margin: 0 4px;
+  border: none;
+  border-radius: 6px;
+  cursor: pointer;
+  font-size: 13px;
+  font-weight: 500;
+  transition: background-color 0.2s;
+}
+
+.btn.editar {
+  background-color: #007bff;
   color: white;
 }
 
-.App-link {
-  color: #61dafb;
+.btn.editar:hover {
+  background-color: #0056b3;
 }
 
-@keyframes App-logo-spin {
-  from {
-    transform: rotate(0deg);
-  }
-  to {
-    transform: rotate(360deg);
-  }
+.btn.eliminar {
+  background-color: #d9534f;
+  color: white;
+}
+
+.btn.eliminar:hover {
+  background-color: #b52a27;
+}
+
+/* ====== MENSAJES ====== */
+.error {
+  color: red;
+  text-align: center;
+  font-weight: bold;
+}
+
+.empty {
+  text-align: center;
+  color: #718093;
+  margin-top: 15px;
 }
