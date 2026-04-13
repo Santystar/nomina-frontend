@@ -9,27 +9,35 @@ function Login({ onLoginExitoso }) {
     e.preventDefault();
 
     try {
-      const respuesta = await fetch("http://localhost:3001/api/auth/login", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json"
-        },
-        body: JSON.stringify({
-          correo,
-          password
-        })
-      });
+      const respuesta = await fetch(
+        "http://localhost:3001/api/auth/login",
+        {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify({
+            correo,
+            password,
+          }),
+        }
+      );
 
       const data = await respuesta.json();
 
       if (respuesta.ok) {
         localStorage.setItem("token", data.token);
-        localStorage.setItem("usuario", JSON.stringify(data.usuario));
+
+        // ✅ guardar usuario completo
+        localStorage.setItem(
+          "usuario",
+          JSON.stringify(data.usuario)
+        );
+
         onLoginExitoso();
       } else {
         setMensaje(data.mensaje);
       }
-
     } catch (error) {
       setMensaje("Error al conectar con servidor");
     }
@@ -59,7 +67,7 @@ function Login({ onLoginExitoso }) {
         <button type="submit">Ingresar</button>
       </form>
 
-      {mensaje && <p>{mensaje}</p>}
+      {mensaje && <p className="error">{mensaje}</p>}
     </div>
   );
 }
