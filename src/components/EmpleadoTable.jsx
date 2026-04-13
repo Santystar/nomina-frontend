@@ -24,8 +24,8 @@ const EmpleadoTable = ({ empleados, onEliminarEmpleado, onEditarEmpleado }) => {
         <tbody>
           {empleados.length > 0 ? (
             empleados.map((emp) => (
-              <tr key={emp.id_empleado}>
-                <td>{emp.id_empleado}</td>
+              <tr key={emp.id}>
+                <td>{emp.id}</td>
                 <td>{emp.nombre}</td>
                 <td>{emp.apellido || "—"}</td>
                 <td>{emp.identificacion || "—"}</td>
@@ -50,9 +50,10 @@ const EmpleadoTable = ({ empleados, onEliminarEmpleado, onEditarEmpleado }) => {
                   >
                     Editar
                   </button>
+
                   <button
                     className="btn eliminar"
-                    onClick={() => onEliminarEmpleado(emp.id_empleado)}
+                    onClick={() => onEliminarEmpleado(emp.id)}
                   >
                     Eliminar
                   </button>
