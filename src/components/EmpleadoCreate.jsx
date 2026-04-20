@@ -1,81 +1,244 @@
-import React, { useState } from "react";
+import React, {
+  useEffect,
+  useState,
+} from "react";
 import Swal from "sweetalert2";
 
-const EmpleadoCreate = ({ onEmpleadoCreado }) => {
-  const [nuevoEmpleado, setNuevoEmpleado] = useState({
-    nombre: "",
-    apellido: "",
-    identificacion: "",
-    cargo: "",
-    salario_base: "",
-    fecha_ingreso: "",
-    id_cargo: "",
-    id_departamento: "",
-  });
+const EmpleadoCreate = ({
+  onEmpleadoCreado,
+}) => {
+  const token =
+    localStorage.getItem("token");
 
-  const agregarEmpleado = async (e) => {
-    e.preventDefault();
+  const [cargos, setCargos] =
+    useState([]);
 
-    const token = localStorage.getItem("token");
+  const [
+    cargosFiltrados,
+    setCargosFiltrados,
+  ] = useState([]);
 
-    try {
-      const respuesta = await fetch(
-        "http://localhost:3001/api/empleados",
-        {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-            Authorization: `Bearer ${token}`,
-          },
-          body: JSON.stringify(nuevoEmpleado),
-        }
+  const [
+    departamentos,
+    setDepartamentos,
+  ] = useState([]);
+
+  const [nuevoEmpleado, setNuevoEmpleado] =
+    useState({
+      nombre: "",
+      apellido: "",
+      identificacion: "",
+      cargo: "",
+      salario_base: "",
+      fecha_ingreso: "",
+      id_cargo: "",
+      id_departamento: "",
+      banco: "",
+      tipo_cuenta: "",
+      cuenta_bancaria: "",
+    });
+
+  useEffect(() => {
+    cargarCatalogos();
+  }, []);
+
+  const cargarCatalogos =
+    async () => {
+      try {
+        const resCargos =
+          await fetch(
+            "http://localhost:3001/api/catalogos/cargos",
+            {
+              headers: {
+                Authorization: `Bearer ${token}`,
+              },
+            }
+          );
+
+        const dataCargos =
+          await resCargos.json();
+
+        setCargos(dataCargos);
+
+        const resDeptos =
+          await fetch(
+            "http://localhost:3001/api/catalogos/departamentos",
+            {
+              headers: {
+                Authorization: `Bearer ${token}`,
+              },
+            }
+          );
+
+        const dataDeptos =
+          await resDeptos.json();
+
+        setDepartamentos(
+          dataDeptos
+        );
+      } catch (error) {
+        console.error(error);
+      }
+    };
+
+  const cambiarValor = (e) => {
+    const { name, value } =
+      e.target;
+
+    if (name === "id_departamento") {
+      let lista = [];
+
+      if (value === "1") {
+        lista = cargos.filter((c) =>
+          [
+            "Cargue",
+            "Cajero/a",
+            "Auxiliar de Bodega",
+            "Despachador",
+            "Inventarios",
+          ].includes(c.nombre_cargo)
+        );
+      }
+
+      if (value === "2") {
+        lista = cargos.filter((c) =>
+          [
+            "Contador/a",
+            "Auxiliar Contable",
+            "Líder / Gerente",
+            "Analista de Nómina",
+            "Recursos Humanos",
+          ].includes(c.nombre_cargo)
+        );
+      }
+
+      if (value === "3") {
+        lista = cargos.filter((c) =>
+          [
+            "Asesor Comercial",
+            "Supervisor de Tienda",
+            "Vendedor/a",
+          ].includes(c.nombre_cargo)
+        );
+      }
+
+      setNuevoEmpleado({
+        ...nuevoEmpleado,
+        id_departamento:
+          value,
+        id_cargo: "",
+        cargo: "",
+      });
+
+      setCargosFiltrados(
+        lista
       );
 
-      const data = await respuesta.json();
+      return;
+    }
 
-      if (respuesta.ok) {
-        await Swal.fire({
-          title: "Nuevo empleado creado",
-          html: `
-            <b>Correo:</b><br>${data.correo_generado}<br><br>
-            <b>Contraseña temporal:</b><br>${data.password_temporal}
-          `,
-          icon: "success",
-          confirmButtonColor: "#1a2a4e",
-          confirmButtonText: "Entendido",
-        });
+    if (name === "id_cargo") {
+      const cargoElegido =
+        cargos.find(
+          (c) =>
+            String(
+              c.id_cargo
+            ) === value
+        );
 
-        setNuevoEmpleado({
-          nombre: "",
-          apellido: "",
-          identificacion: "",
-          cargo: "",
-          salario_base: "",
-          fecha_ingreso: "",
-          id_cargo: "",
-          id_departamento: "",
-        });
+      setNuevoEmpleado({
+        ...nuevoEmpleado,
+        id_cargo: value,
+        cargo:
+          cargoElegido?.nombre_cargo ||
+          "",
+      });
 
-        onEmpleadoCreado();
-      } else {
+      return;
+    }
+
+    setNuevoEmpleado({
+      ...nuevoEmpleado,
+      [name]: value,
+    });
+  };
+
+  const agregarEmpleado =
+    async (e) => {
+      e.preventDefault();
+
+      try {
+        const respuesta =
+          await fetch(
+            "http://localhost:3001/api/empleados",
+            {
+              method: "POST",
+              headers: {
+                "Content-Type":
+                  "application/json",
+                Authorization: `Bearer ${token}`,
+              },
+              body: JSON.stringify(
+                nuevoEmpleado
+              ),
+            }
+          );
+
+        const data =
+          await respuesta.json();
+
+        if (respuesta.ok) {
+          await Swal.fire({
+            title:
+              "Nuevo empleado creado",
+            html: `
+              <b>Correo:</b><br>${data.correo_generado}
+              <br><br>
+              <b>Contraseña:</b><br>${data.password_temporal}
+            `,
+            icon: "success",
+            confirmButtonText:
+              "Entendido",
+          });
+
+          setNuevoEmpleado({
+            nombre: "",
+            apellido: "",
+            identificacion: "",
+            cargo: "",
+            salario_base: "",
+            fecha_ingreso: "",
+            id_cargo: "",
+            id_departamento: "",
+            banco: "",
+            tipo_cuenta: "",
+            cuenta_bancaria: "",
+          });
+
+          setCargosFiltrados([]);
+
+          onEmpleadoCreado();
+        } else {
+          Swal.fire({
+            icon: "error",
+            title: "Error",
+            text:
+              data.error ||
+              "No fue posible crear empleado",
+          });
+        }
+      } catch (error) {
+        console.error(error);
+
         Swal.fire({
-          title: "Error",
-          text:
-            data.error ||
-            "No se pudo crear el empleado",
           icon: "error",
+          title:
+            "Error servidor",
+          text:
+            "No se pudo conectar",
         });
       }
-    } catch (error) {
-      console.error(error);
-
-      Swal.fire({
-        title: "Error",
-        text: "No se pudo conectar con el servidor",
-        icon: "error",
-      });
-    }
-  };
+    };
 
   return (
     <form
@@ -83,112 +246,141 @@ const EmpleadoCreate = ({ onEmpleadoCreado }) => {
       onSubmit={agregarEmpleado}
     >
       <input
-        type="text"
+        name="nombre"
         placeholder="Nombre"
-        value={nuevoEmpleado.nombre}
-        onChange={(e) =>
-          setNuevoEmpleado({
-            ...nuevoEmpleado,
-            nombre: e.target.value,
-          })
+        value={
+          nuevoEmpleado.nombre
         }
+        onChange={cambiarValor}
         required
       />
 
       <input
-        type="text"
+        name="apellido"
         placeholder="Apellido"
-        value={nuevoEmpleado.apellido}
-        onChange={(e) =>
-          setNuevoEmpleado({
-            ...nuevoEmpleado,
-            apellido: e.target.value,
-          })
+        value={
+          nuevoEmpleado.apellido
         }
+        onChange={cambiarValor}
         required
       />
 
       <input
-        type="text"
+        name="identificacion"
         placeholder="Identificación"
-        value={nuevoEmpleado.identificacion}
-        onChange={(e) =>
-          setNuevoEmpleado({
-            ...nuevoEmpleado,
-            identificacion:
-              e.target.value,
-          })
+        value={
+          nuevoEmpleado.identificacion
         }
+        onChange={cambiarValor}
         required
       />
 
       <input
-        type="text"
-        placeholder="Cargo"
-        value={nuevoEmpleado.cargo}
-        onChange={(e) =>
-          setNuevoEmpleado({
-            ...nuevoEmpleado,
-            cargo: e.target.value,
-          })
-        }
-        required
-      />
-
-      <input
+        name="salario_base"
+        placeholder="Salario"
         type="number"
-        placeholder="Salario base"
-        value={nuevoEmpleado.salario_base}
-        onChange={(e) =>
-          setNuevoEmpleado({
-            ...nuevoEmpleado,
-            salario_base:
-              e.target.value,
-          })
+        value={
+          nuevoEmpleado.salario_base
         }
+        onChange={cambiarValor}
         required
       />
 
       <input
         type="date"
-        value={nuevoEmpleado.fecha_ingreso}
-        onChange={(e) =>
-          setNuevoEmpleado({
-            ...nuevoEmpleado,
-            fecha_ingreso:
-              e.target.value,
-          })
+        name="fecha_ingreso"
+        value={
+          nuevoEmpleado.fecha_ingreso
         }
+        onChange={cambiarValor}
         required
       />
 
-      <input
-        type="number"
-        placeholder="ID Cargo"
-        value={nuevoEmpleado.id_cargo}
-        onChange={(e) =>
-          setNuevoEmpleado({
-            ...nuevoEmpleado,
-            id_cargo:
-              e.target.value,
-          })
-        }
-        required
-      />
-
-      <input
-        type="number"
-        placeholder="ID Departamento"
+      <select
+        name="id_departamento"
         value={
           nuevoEmpleado.id_departamento
         }
-        onChange={(e) =>
-          setNuevoEmpleado({
-            ...nuevoEmpleado,
-            id_departamento:
-              e.target.value,
-          })
+        onChange={cambiarValor}
+        required
+      >
+        <option value="">
+          Seleccione Departamento
+        </option>
+
+        {departamentos.map(
+          (item) => (
+            <option
+              key={
+                item.id_departamento
+              }
+              value={
+                item.id_departamento
+              }
+            >
+              {
+                item.nombre_departamento
+              }
+            </option>
+          )
+        )}
+      </select>
+
+      <select
+        name="id_cargo"
+        value={
+          nuevoEmpleado.id_cargo
         }
+        onChange={cambiarValor}
+        required
+      >
+        <option value="">
+          Seleccione Cargo
+        </option>
+
+        {cargosFiltrados.map(
+          (item) => (
+            <option
+              key={
+                item.id_cargo
+              }
+              value={
+                item.id_cargo
+              }
+            >
+              {item.nombre_cargo}
+            </option>
+          )
+        )}
+      </select>
+
+      <input
+        name="banco"
+        placeholder="Banco"
+        value={
+          nuevoEmpleado.banco
+        }
+        onChange={cambiarValor}
+        required
+      />
+
+      <input
+        name="tipo_cuenta"
+        placeholder="Tipo Cuenta"
+        value={
+          nuevoEmpleado.tipo_cuenta
+        }
+        onChange={cambiarValor}
+        required
+      />
+
+      <input
+        name="cuenta_bancaria"
+        placeholder="Cuenta Bancaria"
+        value={
+          nuevoEmpleado.cuenta_bancaria
+        }
+        onChange={cambiarValor}
         required
       />
 
